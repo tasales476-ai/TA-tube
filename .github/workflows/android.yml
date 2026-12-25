@@ -13,21 +13,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Find and extract project
+      - name: Find project ZIP
         run: |
-          ZIP_FILE=$(find . -maxdepth 2 -type f -iname '*.zip' | head -n 1)
+          ZIP_FILE=$(find . -type f -iname '*.zip' | head -n 1)
           if [ -z "$ZIP_FILE" ]; then
-            echo "Project ZIP file not found"
-            ls -la
+            echo "ZIP file not found"
             exit 1
           fi
-          echo "Found: $ZIP_FILE"
           unzip -o "$ZIP_FILE" -d .
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+
+      - name: Generate Android files
+        run: |
+          flutter create --platforms=android --project-name ta_tube --org com.tatube /tmp/ta_tube_scaffold
+          mkdir -p ta_tube_flutter/android
+          cp -r /tmp/ta_tube_scaffold/android/. ta_tube_flutter/android/
 
       - name: Install dependencies
         working-directory: ta_tube_flutter
