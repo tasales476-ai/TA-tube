@@ -4,9 +4,6 @@ name: Build TA Tube Android APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'TA_Tube_Android_Starter.zip'
-      - '.github/workflows/android.yml'
 
 jobs:
   build:
@@ -14,10 +11,18 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Extract project
-        run: unzip -o TA_Tube_Android_Starter.zip -d .
+      - name: Find and extract project
+        run: |
+          ZIP_FILE=$(find . -maxdepth 2 -type f -iname '*.zip' | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "Project ZIP file not found"
+            ls -la
+            exit 1
+          fi
+          echo "Found: $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d .
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
